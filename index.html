@@ -199,10 +199,17 @@
         </figure>
         <a href="#prompt-tabs" class="mt-4 inline-block rounded-xl bg-[#494052] px-5 py-2 font-bold text-white">前往領域提示詞</a>
       </section>
+      <figure class="mt-8 rounded-[2rem] bg-white p-5 shadow-soft md:p-8" aria-labelledby="ai-demo-title">
+        <figcaption id="ai-demo-title" class="mb-4 text-2xl font-extrabold">示範影片｜用 AI 出題匯入 Kahoot!</figcaption>
+        <video class="block h-auto w-full rounded-xl bg-[#20223B]" width="1920" height="946" controls playsinline preload="none" aria-labelledby="ai-demo-title">
+          <source src="./ai-to-kahoot-demo.mp4" type="video/mp4">
+          <a href="./ai-to-kahoot-demo.mp4">開啟示範影片</a>
+        </video>
+      </figure>
       <p class="mt-8 text-slate-600">想自訂題型、題數或誘答選項時，可切換下方領域，複製指令到 AI 對話工具，再貼上教材內容。</p>
       <div id="prompt-tabs" class="mt-4 flex gap-2 overflow-x-auto pb-3" role="tablist" aria-label="AI 指令分類">
-        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="true" data-tab="general">通用架構 ＋ Excel</button>
-        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="chinese">國語課文</button>
+        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="true" data-tab="chinese">國語課文</button>
+        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="pirls">國語課文｜PIRLS 四層次</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="science">自然科學</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="social">社會歷史</button>
       </div>
@@ -254,40 +261,7 @@
       { tag:'無分數收束', title:'投影片模式 ＋ 文字雲／腦力激盪', desc:'在簡報中直接收集全班想法，並開啟互相按讚投票，讓每個觀點被看見。', tip:'玩法技巧：先個人作答，再請學員按讚最能代表本課核心的觀點，最後由教師進行概念統整。' }
     ];
     const prompts = {
-      general: { kicker:'TAB 1｜通用黃金架構', title:'高品質題庫 ＋ Kahoot! Excel 匯入轉換', text:`你是一位熟悉素養導向評量、學生迷思概念與 Kahoot! 課堂互動設計的資深教師。請根據我提供的教材，設計 10 題四選一題目，供國小／國中課堂即時診斷使用。
-
-【出題原則】
-1. 題幹以 45 個中文字內為原則，語意完整、只測一個核心概念。
-2. 每個選項以 15 個中文字內為原則，四個選項長度盡量接近。
-3. 每題只有一個最佳答案，不使用「以上皆是」「以上皆非」。
-4. 錯誤選項必須具有高誘答力，分別對應學生常見的誤解、概念混淆或推理跳躍；不可使用明顯荒謬答案。
-5. 至少 4 題須能在全班統計圖中形成分歧，適合教師於作答後追問理由。
-6. 題目由理解、應用到推論漸進，不以零碎記憶為主。
-7. 每題附上「正解說明」與「教師追問」，協助我進行黃金 1 分鐘即時澄清。
-
-【第一部分：教師檢核版】
-請用繁體中文表格輸出：題號、題幹、選項 A、選項 B、選項 C、選項 D、正確答案、迷思設計、正解說明、教師追問。
-
-【第二部分：Kahoot! 官方試算表匯入版】
-再輸出一份可直接貼入試算表的表格，只能使用下列 7 個英文字段，順序不可更動：
-Question - max 120 characters
-Answer 1
-Answer 2
-Answer 3
-Answer 4
-Time limit (sec)
-Correct answer(s) - comma separated
-
-匯入版規則：
-・Answer 1 至 Answer 4 對應前述 A 至 D。
-・Time limit (sec) 依難度填入 20、30、60 或 90。
-・Correct answer(s) - comma separated 只填正確選項序號 1、2、3 或 4。
-・匯入表格不得加入題號、解析、註解或額外欄位。
-・完成後自行檢查每列皆有 4 個答案、時間格式正確、正確答案序號與選項一致。
-
-【教材內容】
-請在此貼上課文、講義或單元重點：` },
-      chinese: { kicker:'TAB 2｜國語領域', title:'課文閱讀、字音字形與深層推論', text:`你是一位熟悉國小國語文教學、閱讀理解層次與學生常見錯誤的資深教師。請根據我提供的課文，設計 10 題適合 Kahoot! 的四選一診斷題。
+      chinese: { kicker:'TAB 1｜國語領域', title:'課文閱讀、字音字形與深層推論', text:`你是一位熟悉國小國語文教學、閱讀理解層次與學生常見錯誤的資深教師。請根據我提供的課文，設計 10 題適合 Kahoot! 的四選一診斷題。
 
 【題型配比】
 1. 形近字、音近字或成語語境辨析 3 題：適合搭配「閒畫日常」模式，降低搶快壓力；不得只問孤立字音或抄寫記憶。
@@ -306,6 +280,10 @@ Correct answer(s) - comma separated
 
 【課文內容】
 請在此貼上完整課文與年級：` },
+      pirls: { kicker:'TAB 2｜國語領域', title:'PIRLS 四層次閱讀理解出題', text:`請依據課文設計 10 題層次不同的四選一選擇題，每題四個選項的文字長度盡量一致，並提供答案與簡短解析。題組須涵蓋 PIRLS 四層次：提取明確訊息、直接推論、詮釋整合、比較評估；請在每題標示所屬層次，並確保答案可由文本支持。
+
+【課文內容】
+請在此貼上課文：` },
       science: { kicker:'TAB 3｜自然科學', title:'生活迷思、實驗變因與原理應用診斷', text:`你是一位熟悉探究教學、科學概念形成與兒童生活經驗的自然科教師。請根據我提供的單元內容，設計 10 題適合 Kahoot! 的四選一診斷題。
 
 【題型配比】
@@ -378,7 +356,7 @@ Correct answer(s) - comma separated
       const p = prompts[key]; document.getElementById('promptKicker').textContent=p.kicker;
       document.getElementById('promptHeading').textContent=p.title; document.getElementById('promptText').textContent=p.text;
     }
-    renderPrompt('general');
+    renderPrompt('chinese');
     document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected','false'));
       btn.setAttribute('aria-selected','true'); renderPrompt(btn.dataset.tab);
