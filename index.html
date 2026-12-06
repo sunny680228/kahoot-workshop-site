@@ -95,10 +95,11 @@
     <section id="live-workshop" class="mx-auto max-w-7xl px-6 py-16" aria-labelledby="live-title">
       <h2 id="live-title" class="text-3xl font-black md:text-5xl">你覺得 Kahoot! 為什麼深受學生喜歡？</h2>
       <div id="live-presenter" class="mt-6 rounded-2xl bg-white p-5">
-        <p id="live-status" role="status">請從互動伺服器開啟研習頁，即可讓手機加入投票。</p>
+        <p id="live-status" role="status">每堂課可開啟新場次，讓學員掃碼加入。</p>
+        <button type="button" id="live-create" class="mt-3 rounded-xl bg-[#494052] px-4 py-2 font-bold text-white">開啟新場次</button>
         <details id="live-join" hidden class="mt-4">
           <summary class="cursor-pointer font-bold">顯示學員加入 QR Code</summary>
-          <img id="live-qr" class="mt-3 h-60 w-60" alt="學員加入即時投票的 QR Code">
+          <div id="live-qr" class="mt-3 w-fit bg-white p-3" role="img" aria-label="學員加入即時投票的 QR Code"></div>
           <a id="live-url" class="break-all underline"></a>
         </details>
       </div>
@@ -458,17 +459,25 @@ Correct answer(s) - comma separated
       <p id="timer-status" role="status"></p>
     </div>
   </details>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
-    const liveJoinMode = new URLSearchParams(location.search).has('join');
+    const liveParams = new URLSearchParams(location.search);
+    const liveJoinMode = liveParams.has('join');
+    const publicLivePage = 'https://sunny680228.github.io/kahoot-workshop-site/';
+    const liveApi = 'https://ai-workflow-site-sunny680228s-projects.vercel.app/api/kahoot-live';
+    const liveStatus = document.getElementById('live-status');
+    const createLive = document.getElementById('live-create');
+    let liveRoom = liveJoinMode ? liveParams.get('room') : sessionStorage.getItem('kahoot-active-room');
+    let liveVersion = 0;
     document.body.classList.toggle('live-join-mode', liveJoinMode);
     const liveFeedback = document.getElementById('live-feedback');
     const liveButtons = [...document.querySelectorAll('[data-live-choice]')];
     const liveForm = document.getElementById('live-message');
     const liveInputs = [...liveButtons, ...liveForm.elements];
-    let voterId = Math.random().toString(36).slice(2) + '-' + Date.now();
+    let voterId = crypto.randomUUID?.();
     try {
-      voterId = localStorage.getItem('kahoot-workshop-voter') || voterId;
-      localStorage.setItem('kahoot-workshop-voter', voterId);
+      voterId = localStorage.getItem('kahoot-workshop-voter-v2') || voterId;
+      if (voterId) localStorage.setItem('kahoot-workshop-voter-v2', voterId);
     } catch {}
     let lastMessage = 0;
     function renderLive({ counts, comments }) {
@@ -491,32 +500,49 @@ Correct answer(s) - comma separated
       }
       lastMessage = comments.at(-1)?.id || 0;
     }
-    async function liveRequest(path, body) {
-      const response = await fetch(path, body ? {
+    async function liveRequest(room, body) {
+      const url = new URL(liveApi);
+      if (room) url.searchParams.set('id', room);
+      const response = await fetch(url, body ? {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: voterId, ...body })
+        body: JSON.stringify({ client: voterId, ...body })
       } : { cache: 'no-store' });
-      if (!response.ok) throw Error('連線失敗');
+      if (!response.ok) throw Object.assign(Error('連線失敗'), { status: response.status });
       return response.json();
     }
     async function refreshLive() {
+      if (!liveRoom) return;
+      const version = ++liveVersion;
       try {
-        renderLive(await liveRequest('/live-state'));
+        const state = await liveRequest(liveRoom);
+        if (version !== liveVersion) return;
+        renderLive(state);
         liveInputs.forEach(input => input.disabled = false);
-        const status = document.getElementById('live-status');
-        status.textContent = '即時連線中。公開 QR Code 可讓不同網路的學員加入。';
-      } catch {
+        liveStatus.textContent = '場次開放中，學員可掃碼加入。';
+      } catch (error) {
+        if (version !== liveVersion) return;
         liveInputs.forEach(input => input.disabled = true);
-        liveFeedback.textContent = '尚未連線，請使用研習互動伺服器提供的網址。';
+        liveFeedback.textContent = error.status === 404 ? '此場次已過期，請掃描老師的新 QR Code。' : '暫時無法連線，正在重試。';
+        if (error.status === 404) {
+          liveRoom = null;
+          if (!liveJoinMode) {
+            sessionStorage.removeItem('kahoot-active-room');
+            document.getElementById('live-join').hidden = true;
+            liveStatus.textContent = '上一場次已過期，可開啟新場次。';
+          }
+        }
       }
     }
     async function submitLive(body, success) {
+      const room = liveRoom;
       try {
-        renderLive(await liveRequest('/live-submit', body));
+        await liveRequest(room, body);
+        if (room !== liveRoom) return false;
+        await refreshLive();
         liveFeedback.textContent = success;
         return true;
-      } catch {
-        liveFeedback.textContent = '送出失敗，請檢查網路後重試。';
+      } catch (error) {
+        liveFeedback.textContent = error.status === 429 ? '請稍候兩秒再送下一則彈幕。' : '送出失敗，請檢查網路後重試。';
         return false;
       }
     }
@@ -535,18 +561,47 @@ Correct answer(s) - comma separated
       if (message && await submitLive({ message }, '彈幕已送出。') && field.value.trim() === message) field.value = '';
     });
     liveInputs.forEach(input => input.disabled = true);
-    if (location.protocol === 'file:') {
-      liveFeedback.textContent = '即時投票須透過研習互動伺服器開啟。';
+    function showLiveQR() {
+      const url = new URL(publicLivePage);
+      url.search = new URLSearchParams({ join: '1', room: liveRoom });
+      url.hash = 'live-workshop';
+      const link = document.getElementById('live-url');
+      link.href = link.textContent = url.href;
+      const qr = document.getElementById('live-qr');
+      qr.replaceChildren();
+      if (window.QRCode) new window.QRCode(qr, { text: url.href, width: 240, height: 240 });
+      const details = document.getElementById('live-join');
+      details.hidden = false;
+      details.open = true;
+    }
+    createLive.addEventListener('click', async () => {
+      createLive.disabled = true;
+      try {
+        const { id } = await liveRequest(null, { action: 'create' });
+        liveVersion++;
+        liveRoom = id;
+        sessionStorage.setItem('kahoot-active-room', id);
+        lastMessage = 0;
+        document.getElementById('live-barrage').replaceChildren();
+        renderLive({ counts: [0, 0, 0, 0], comments: [] });
+        liveButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+        liveFeedback.textContent = '';
+        showLiveQR();
+        await refreshLive();
+      } catch {
+        liveStatus.textContent = '無法開啟新場次，請稍後再試。';
+      } finally {
+        createLive.disabled = false;
+      }
+    });
+    if (location.origin !== new URL(publicLivePage).origin) {
+      createLive.disabled = true;
+      liveStatus.textContent = '請在公開研習網站開啟場次。';
     } else {
+      if (!liveJoinMode && liveRoom) showLiveQR();
+      if (liveJoinMode && !liveRoom) liveFeedback.textContent = '請掃描老師提供的場次 QR Code。';
       refreshLive();
-      setInterval(refreshLive, 1500);
-      if (!liveJoinMode) liveRequest('/live-config').then(({ joinUrl }) => {
-        if (!joinUrl) return;
-        const link = document.getElementById('live-url');
-        link.href = link.textContent = joinUrl;
-        document.getElementById('live-qr').src = '/live-qr';
-        document.getElementById('live-join').hidden = false;
-      }).catch(() => {});
+      setInterval(() => { if (!document.hidden) refreshLive(); }, liveJoinMode ? 2500 : 1500);
     }
 
     const marks = document.getElementById('page-marks');
