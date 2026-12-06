@@ -469,6 +469,7 @@ Correct answer(s) - comma separated
     const createLive = document.getElementById('live-create');
     let liveRoom = liveJoinMode ? liveParams.get('room') : sessionStorage.getItem('kahoot-active-room');
     let liveVersion = 0;
+    let votePending = false;
     document.body.classList.toggle('live-join-mode', liveJoinMode);
     const liveFeedback = document.getElementById('live-feedback');
     const liveButtons = [...document.querySelectorAll('[data-live-choice]')];
@@ -510,6 +511,17 @@ Correct answer(s) - comma separated
       if (!response.ok) throw Object.assign(Error('連線失敗'), { status: response.status });
       return response.json();
     }
+    async function sendLiveVote(room, body) {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await liveRequest(room, body);
+        } catch (error) {
+          const retryable = !error.status || error.status === 408 || error.status === 429 || error.status >= 500;
+          if (!retryable || attempt === 2 || room !== liveRoom) throw error;
+          await new Promise(resolve => setTimeout(resolve, 400 * (attempt + 1) + Math.random() * 800));
+        }
+      }
+    }
     async function refreshLive() {
       if (!liveRoom) return;
       const version = ++liveVersion;
@@ -536,7 +548,8 @@ Correct answer(s) - comma separated
     async function submitLive(body, success) {
       const room = liveRoom;
       try {
-        await liveRequest(room, body);
+        if (Number.isInteger(body.choice)) await sendLiveVote(room, body);
+        else await liveRequest(room, body);
         if (room !== liveRoom) return false;
         await refreshLive();
         liveFeedback.textContent = success;
@@ -549,8 +562,15 @@ Correct answer(s) - comma separated
     liveButtons.forEach(button => {
       button.setAttribute('aria-pressed', 'false');
       button.addEventListener('click', async () => {
-        if (await submitLive({ choice: Number(button.dataset.liveChoice) }, '投票已送出，再選一次可更改答案。')) {
-          liveButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        if (votePending) return;
+        votePending = true;
+        liveFeedback.textContent = '正在送出投票…';
+        try {
+          if (await submitLive({ choice: Number(button.dataset.liveChoice) }, '投票已送出，再選一次可更改答案。')) {
+            liveButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+          }
+        } finally {
+          votePending = false;
         }
       });
     });
@@ -601,7 +621,7 @@ Correct answer(s) - comma separated
       if (!liveJoinMode && liveRoom) showLiveQR();
       if (liveJoinMode && !liveRoom) liveFeedback.textContent = '請掃描老師提供的場次 QR Code。';
       refreshLive();
-      setInterval(() => { if (!document.hidden) refreshLive(); }, liveJoinMode ? 2500 : 1500);
+      setInterval(() => { if (!document.hidden) refreshLive(); }, liveJoinMode ? 30000 : 1500);
     }
 
     const marks = document.getElementById('page-marks');
