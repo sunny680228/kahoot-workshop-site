@@ -208,7 +208,7 @@
       </figure>
       <p class="mt-8 text-slate-600">想自訂題型、題數或誘答選項時，可切換下方領域，複製指令到 AI 對話工具，再貼上教材內容。</p>
       <div id="prompt-tabs" class="mt-4 flex gap-2 overflow-x-auto pb-3" role="tablist" aria-label="AI 指令分類">
-        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="true" data-tab="chinese">國語課文</button>
+        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="true" data-tab="chinese">隨堂測驗卷</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="pirls">國語課文｜PIRLS 四層次</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="science">自然科學</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="social">社會歷史</button>
@@ -261,25 +261,7 @@
       { tag:'無分數收束', title:'投影片模式 ＋ 文字雲／腦力激盪', desc:'在簡報中直接收集全班想法，並開啟互相按讚投票，讓每個觀點被看見。', tip:'玩法技巧：先個人作答，再請學員按讚最能代表本課核心的觀點，最後由教師進行概念統整。' }
     ];
     const prompts = {
-      chinese: { kicker:'TAB 1｜國語領域', title:'課文閱讀、字音字形與深層推論', text:`你是一位熟悉國小國語文教學、閱讀理解層次與學生常見錯誤的資深教師。請根據我提供的課文，設計 10 題適合 Kahoot! 的四選一診斷題。
-
-【題型配比】
-1. 形近字、音近字或成語語境辨析 3 題：適合搭配「閒畫日常」模式，降低搶快壓力；不得只問孤立字音或抄寫記憶。
-2. 文意推論與人物心理 4 題：答案必須能從人物言行、事件轉折或上下文找到證據。
-3. 段落主旨與篇章結構 3 題：引導學生分辨重要訊息與細節，不直接複製課文句子當答案。
-
-【品質規範】
-・嚴格排除作者生日、出版年份、無關名詞等純記憶瑣碎題。
-・題幹以 45 個中文字內為原則；選項各以 15 個中文字內為原則。
-・每題僅有一個最佳答案，四個選項長度接近。
-・錯誤選項須對應真實迷思，例如只看單一句、混淆前後因果、以自己的感受取代文本證據。
-・至少 4 題設計成會引發全班分歧的高誘答題。
-
-請以表格輸出：題號、題型、題幹、選項 A、B、C、D、正確答案、文本證據、迷思說明、教師追問。
-最後加上一段「模式建議」，指出哪些題目適合閒畫日常、哪些適合一般經典模式，以及每題建議作答秒數。
-
-【課文內容】
-請在此貼上完整課文與年級：` },
+      chinese: { kicker:'TAB 1｜國語領域', title:'隨堂測驗卷', text:"請依據本文及該年級學習程度，設計一份可直接使用的 20 題隨堂測驗卷，全部採四選一選擇題。題目須涵蓋生字部首、形近字辨析、多音字、成語、文意理解、修辭與句型練習，各類題目分配應盡量平均，不可過度集中於單一類型。文意理解題以理解、推論與運用文本證據為主，避免只考查背誦或零碎記憶。" },
       pirls: { kicker:'TAB 2｜國語領域', title:'PIRLS 四層次閱讀理解出題', text:`請依據課文設計 10 題層次不同的四選一選擇題，每題四個選項的文字長度盡量一致，並提供答案與簡短解析。題組須涵蓋 PIRLS 四層次：提取明確訊息、直接推論、詮釋整合、比較評估；請在每題標示所屬層次，並確保答案可由文本支持。
 
 【課文內容】
