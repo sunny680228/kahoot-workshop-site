@@ -73,7 +73,12 @@
       <div>
         <p class="mb-6 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-bold tracking-wide text-purple-100">教學 × 數位 × 實踐力</p>
         <h1 class="max-w-4xl text-4xl font-black leading-[1.18] sm:text-5xl lg:text-7xl">用 <span class="gradient-text">Kahoot!</span><span class="mt-2 block text-2xl sm:text-3xl lg:text-5xl">點燃全班的學習渴望</span></h1>
-        <p class="mt-7 max-w-3xl text-base leading-8 text-slate-200 sm:text-lg">告別單向講述與課堂冷場！從「大螢幕共視能量場」、低焦慮特殊模式、投影片無縫互動到 Kahoot! 共和國 島嶼養成，結合 AI 極速備課，把每一堂課變成全班同頻共振的沉浸式學習現場。</p>
+        <p class="mt-4 flex flex-wrap items-center gap-x-3 text-base font-bold text-purple-100">
+          <a href="https://flipedu.parenting.com.tw/author/201" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">佳釧老師</a>
+          <span aria-hidden="true">｜</span>
+          <a href="https://sunnyteaching680228.blogspot.com/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-4">推陳初心</a>
+        </p>
+        <p class="mt-7 max-w-3xl text-base leading-8 text-slate-200 sm:text-lg">告別單向講述與課堂冷場！結合 AI 極速備課，把每一堂課變成全班同頻共振的沉浸式學習現場，一起讓枯燥的期末複習充滿笑聲！</p>
         <div class="mt-9 flex flex-col gap-3 sm:flex-row">
           <a href="#prompt-library" class="focusable rounded-2xl border border-white/25 bg-white/10 px-6 py-4 text-center font-bold backdrop-blur transition hover:bg-white/20">一鍵取得實用指令與玩法庫</a>
         </div>
@@ -221,7 +226,7 @@
       <div id="prompt-tabs" class="mt-4 flex gap-2 overflow-x-auto pb-3" role="tablist" aria-label="AI 指令分類">
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="true" data-tab="chinese">隨堂測驗卷</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="pirls">國語課文｜PIRLS 四層次</button>
-        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="science">自然科學</button>
+        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="mixed">通用版 × 各題型</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="social">社會歷史</button>
       </div>
       <article class="mt-4 overflow-hidden rounded-[2rem] bg-white shadow-soft">
@@ -290,25 +295,7 @@
 
 【課文內容】
 請在此貼上課文：` },
-      science: { kicker:'TAB 3｜自然科學', title:'生活迷思、實驗變因與原理應用診斷', text:`你是一位熟悉探究教學、科學概念形成與兒童生活經驗的自然科教師。請根據我提供的單元內容，設計 10 題適合 Kahoot! 的四選一診斷題。
-
-【題型配比】
-1. 生活迷思概念診斷 4 題：必須能讓大螢幕統計圖出現合理分歧，錯誤選項來自常見生活直覺。
-2. 實驗變因判斷 3 題：涵蓋操縱變因、控制變因與應變變因，使用具體實驗情境，不只考名詞定義。
-3. 科學原理應用 3 題：將概念轉移到新的生活情境，要求判斷、預測或解釋。
-
-【品質規範】
-・題幹以 45 個中文字內為原則；選項各以 15 個中文字內為原則。
-・每題只有一個最佳答案，避免因條件不足產生爭議。
-・錯誤選項須註明其代表的迷思，例如「較重一定沉得較快」「看見水滴就代表杯子漏水」。
-・避免只考課本名詞、單位換算或可直接抄句作答的題目。
-・每題提供正解說明，以及教師可以追問的「你看到什麼證據？」或「改變哪個條件會不同？」。
-
-請以表格輸出：題號、題型、情境題幹、選項 A、B、C、D、正確答案、迷思來源、科學解釋、教師追問、建議秒數。
-最後挑出最適合進行「黃金 1 分鐘診斷」的 2 題，提供作答後的引導話術。
-
-【單元內容】
-請在此貼上教材、實驗設計與年級：` },
+      mixed: { kicker:'TAB 3｜通用版', title:'通用版 × 各題型', text:`請設計一份節奏流暢的 Kahoot! 題目，依附上的教材依下面題型做適切的設計，要包含：測驗（四選一）、是非題、簡答題、滑桿、圖標答題（說明圖片與目標點）、排列解謎（4 個選項，請直接按正確順序 1~4 撰寫，可以是句子排序或內容順序排序或時間序），列出：頁碼、題型、題目內容、選項與正確答案。` },
       social: { kicker:'TAB 4｜社會領域', title:'歷史處境、事件因果與家鄉今昔連結', text:`請依據我提供的教材，設計 10 題適合 Kahoot! 的四選一情境題。包含歷史人物處境 4 題（依當時條件判斷行動）、事件因果與影響 3 題、家鄉地景今昔 3 題（推論改變與延續）。題幹以 45 字內、每個選項以 15 字內為原則，避免死背年份或冷僻人地名。每題只有一個最佳答案，並附教材證據，錯誤選項須反映時序、今昔觀點或因果混淆。至少 3 題建議搭配圖片或地圖，不捏造史料來源。請以表格列出題號、題型、題幹、A～D 選項、正解、判斷證據、迷思設計、教師追問與建議圖像。` }
     };
 
