@@ -234,6 +234,7 @@
       <p class="mt-8 text-slate-600">想自訂題型、題數或誘答選項時，可切換下方領域，複製指令到 AI 對話工具，再貼上教材內容。</p>
       <div id="prompt-tabs" class="mt-4 flex gap-2 overflow-x-auto pb-3" role="tablist" aria-label="AI 指令分類">
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="true" data-tab="chinese">隨堂測驗卷</button>
+        <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="chineseExcel">隨堂測驗卷（Excel 檔案格式）</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="pirls">國語課文｜PIRLS 四層次</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="mixed">通用版 × 各題型</button>
         <button class="tab-btn focusable shrink-0 rounded-full bg-white px-5 py-3 font-bold" role="tab" aria-selected="false" data-tab="social">社會歷史</button>
@@ -300,6 +301,27 @@
     ];
     const prompts = {
       chinese: { kicker:'TAB 1｜國語領域', title:'隨堂測驗卷', text:"請依據本文及該年級學習程度，設計一份可直接使用的 20 題隨堂測驗卷，全部採四選一選擇題。題目須涵蓋生字部首、形近字辨析、多音字、成語、文意理解、修辭與句型練習，各類題目分配應盡量平均，不可過度集中於單一類型。文意理解題以理解、推論與運用文本證據為主，避免只考查背誦或零碎記憶。" },
+      chineseExcel: { kicker:'國語領域｜Excel 匯入', title:'隨堂測驗卷（Excel 檔案格式）', text:`請依據本文及該年級學習程度，設計一份可直接使用的 20 題隨堂測驗卷，全部採四選一選擇題。題目須涵蓋生字部首、形近字辨析、多音字、成語、文意理解、修辭與句型練習，各類題目分配應盡量平均，不可過度集中於單一類型。文意理解題以理解、推論與運用文本證據為主，避免只考查背誦或零碎記憶。
+
+【輸出格式與檔案生成規範（請嚴格遵守）】
+
+1. 請直接將出題結果製作成可下載的 Excel 檔案（Kahoot_Quiz.xlsx），不要只輸出純文字或表格。
+
+2. 試算表無須題號欄，第 1 列（Row 1）為欄位標題列，題目資料必須嚴格從第 2 列（Row 2）開始填寫，以符合 Kahoot! 最新官方匯入規格。
+
+3. 欄位順序（A 欄至 G 欄）與字數限制如下（不可超過字數上限，否則匯入會失敗）：
+
+   - A 欄（Question - max 120 characters）：題目內容，最多 120 個字元（含標點符號）
+   - B 欄（Answer 1 - max 75 characters）：選項 1，最多 75 個字元（是非題固定填 True）
+   - C 欄（Answer 2 - max 75 characters）：選項 2，最多 75 個字元（是非題固定填 False）
+   - D 欄（Answer 3 - max 75 characters）：選項 3，最多 75 個字元（是非題留白）
+   - E 欄（Answer 4 - max 75 characters）：選項 4，最多 75 個字元（是非題留白）
+   - F 欄（Time limit (sec) – 5, 10, 20, 30, 60, 90, 120, or 240 secs）：僅能填入數字 5、10、20、30、60、90、120 或 240
+   - G 欄（Correct answer(s) - choose at least one）：僅填寫正確選項的數字編號（1、2、3 或 4；複選題用半形逗號分隔如 1,3）
+
+【課文內容】：
+
+[在這裡貼上你的課文]` },
       pirls: { kicker:'TAB 2｜國語領域', title:'PIRLS 四層次閱讀理解出題', text:`請依據課文設計 10 題層次不同的四選一選擇題，每題四個選項的文字長度盡量一致，並提供答案與簡短解析。題組須涵蓋 PIRLS 四層次：提取明確訊息、直接推論、詮釋整合、比較評估；請在每題標示所屬層次，並確保答案可由文本支持。
 
 【課文內容】
