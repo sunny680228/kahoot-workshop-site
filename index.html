@@ -370,6 +370,8 @@
     .side-tools summary::-webkit-details-marker { display: none; }
     #mark-tools { left: 0; }
     #mark-tools summary { border-radius: 0 42px 42px 0; }
+    #mark-tools[data-active] summary { box-shadow: inset 0 0 0 2px #a679b8; }
+    #mark-tools .tool-panel { top: 0; left: 48px; width: min(240px, calc(100vw - 52px)); max-height: 54dvh; overflow-y: auto; }
     #timer-tools { right: 0; }
     #timer-tools summary { border-radius: 42px 0 0 42px; }
     .tool-panel { position: absolute; top: 88px; width: min(240px, 85vw); padding: .8rem; border-radius: 16px; background: rgb(73 64 82 / 25%); }
@@ -391,7 +393,7 @@
   </style>
   <svg id="page-marks" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
   <details class="side-tools" id="mark-tools">
-    <summary aria-label="閱讀畫記工具">畫記</summary>
+    <summary aria-label="畫記，閱讀畫記工具">畫記</summary>
     <div class="tool-panel">
       <button type="button" data-mark="highlight">螢光筆</button>
       <button type="button" data-mark="pen">畫筆</button>
@@ -588,6 +590,7 @@
 
     const marks = document.getElementById('page-marks');
     const markTools = document.getElementById('mark-tools');
+    const markToggle = markTools.querySelector('summary');
     const markStatus = document.getElementById('mark-status');
     const markColor = document.getElementById('mark-color');
     const markWidth = document.getElementById('mark-width');
@@ -601,9 +604,11 @@
       activeStroke = null;
       eraserPointer = null;
       marks.classList.remove('marking');
+      delete markTools.dataset.active;
+      markToggle.textContent = '畫記';
+      markToggle.setAttribute('aria-label', '畫記，閱讀畫記工具');
       markStatus.textContent = '畫記已停止。';
     };
-    markTools.addEventListener('toggle', () => { if (!markTools.open) stopMarking(); });
     markTools.querySelectorAll('[data-mark]').forEach(button => button.addEventListener('click', () => {
       const action = button.dataset.mark;
       if (action === 'clear') { marks.replaceChildren(); return; }
@@ -616,6 +621,9 @@
       }
       marks.style.height = document.body.scrollHeight + 'px';
       marks.classList.add('marking');
+      markTools.dataset.active = action;
+      markToggle.textContent = action === 'erase' ? '擦除' : '畫記中';
+      markToggle.setAttribute('aria-label', markToggle.textContent + '，閱讀畫記工具，' + button.textContent + '已啟用');
       markStatus.textContent = button.textContent + '已啟用。';
     }));
     const markPoint = event => [event.clientX + scrollX, event.clientY + scrollY];
